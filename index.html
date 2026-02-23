@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartAgroMap – Geospatial Intelligence for African Agriculture</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- Chart.js pour graphiques -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2e7d32;
+            --primary-dark: #1b5e20;
+            --primary-light: #4caf50;
+            --primary-soft: #e8f5e9;
+            --secondary: #0d47a1;
+            --secondary-light: #e3f2fd;
+            --accent: #ff8f00;
+            --accent-light: #fff8e1;
+            --dark: #1e272e;
+            --gray: #7f8c8d;
+            --light: #f8fafc;
+            --white: #ffffff;
+            --shadow-sm: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1);
+            --shadow-xl: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            color: var(--primary);
+        }
+
+        /* Pages */
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: calc(100vh - 80px);
+            background: linear-gradient(135deg, rgba(46,125,50,0.9), rgba(13,71,161,0.9)), url('https://images.unsplash.com/photo-1500937386664-56d1dfef3854?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 0 5%;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            opacity: 0.95;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 0 0.5rem;
+            display: inline-block;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-outline {
+            border: 2px solid white;
+            color: white;
+            background: transparent;
+        }
+
+        .btn-primary:hover,
+        .btn-outline:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Stats Hero */
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Sections communes */
+        .section {
+            padding: 5rem 5%;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-title span {
+            color: var(--primary);
+            position: relative;
+        }
+
+        .section-title span::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 3px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto 3rem;
+            font-size: 1.1rem;
+        }
+
+        /* Cards Grid */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        /* Data Section */
+        .data-section {
+            background: linear-gradient(135deg, var(--primary-soft), var(--white));
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .data-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+        }
+
+        .data-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .data-label {
+            font-size: 1rem;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .data-source {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 0.5rem;
+            opacity: 0.8;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            max-width: 800px;
+            margin: 3rem auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Impact Section */
+        .impact-section {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white;
+        }
+
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .impact-card {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .impact-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        /* Timeline */
+        .timeline {
+            max-width: 800px;
+            margin: 3rem auto;
+            position: relative;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .timeline-date {
+            min-width: 120px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .timeline-content {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+            flex: 1;
+        }
+
+        /* Team Cards */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .team-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s;
+        }
+
+        .team-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .team-image {
+            height: 250px;
+            overflow: hidden;
+        }
+
+        .team-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .team-info {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .team-info .role {
+            color: var(--primary);
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+
+        /* Contact */
+        .contact-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .contact-info {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 3rem;
+            border-radius: 20px;
+        }
+
+        .contact-detail {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .contact-detail i {
+            font-size: 1.5rem;
+            width: 30px;
+        }
+
+        .contact-detail a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+        }
+
+        .contact-social {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .contact-social a {
+            color: white;
+            font-size: 1.5rem;
+            transition: transform 0.3s;
+        }
+
+        .contact-social a:hover {
+            transform: translateY(-5px);
+        }
+
+        .contact-form {
+            background: var(--light);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            font-family: inherit;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 4rem 5% 2rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .footer-logo span {
+            color: var(--accent);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-light);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .grid-3, .grid-4, .impact-grid, .data-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            .hero-content h1 {
+                font-size: 2.2rem;
+            }
+            .grid-3, .grid-4, .impact-grid, .data-grid {
+                grid-template-columns: 1fr;
+            }
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo" onclick="showPage('home')">SMART<span>AGRO</span>MAP</div>
+        <ul class="nav-menu">
+            <li><a onclick="showPage('home')" class="active" id="link-home">Home</a></li>
+            <li><a onclick="showPage('services')" id="link-services">Services</a></li>
+            <li><a onclick="showPage('solution')" id="link-solution">Solution</a></li>
+            <li><a onclick="showPage('data')" id="link-data">Data & Impact</a></li>
+            <li><a onclick="showPage('team')" id="link-team">Team</a></li>
+            <li><a onclick="showPage('contact')" id="link-contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- HOME PAGE -->
+    <div id="home" class="page active">
+        <div class="hero">
+            <div class="hero-content">
+                <h1 data-aos="fade-up">Geospatial & Embedded Intelligence<br>for Climate-Resilient Agriculture</h1>
+                <p data-aos="fade-up" data-aos-delay="100">SmartAgroMap combines satellite analytics and field sensors to help West African cooperatives make data-driven decisions, even in low-connectivity environments.</p>
+                <div data-aos="fade-up" data-aos-delay="200">
+                    <button onclick="showPage('contact')" class="btn btn-primary">Partner with us</button>
+                    <button onclick="showPage('data')" class="btn btn-outline">See our impact</button>
+                </div>
+                <div class="stats-container" data-aos="fade-up" data-aos-delay="300">
+                    <div class="stat-item">
+                        <div class="stat-number">60%</div>
+                        <div class="stat-label">Soils degraded in Senegal</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">282M</div>
+                        <div class="stat-label">Food insecure in Africa</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">10%</div>
+                        <div class="stat-label">Coops with soil data</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SERVICES PAGE -->
+    <div id="services" class="page">
+        <div class="section">
+            <h2 class="section-title" data-aos="fade-up">Our <span>Services</span></h2>
+            <p class="section-subtitle" data-aos="fade-up">Comprehensive solutions for modern agriculture</p>
+            <div class="grid-3">
+                <div class="card" data-aos="fade-up">
+                    <i class="fas fa-satellite"></i>
+                    <h3>Geospatial Diagnostics</h3>
+                    <p>High-resolution satellite imagery processing (Sentinel-2, Landsat-9) for soil health monitoring, vegetation indices (NDVI, SAVI), and early stress detection.</p>
+                </div>
+                <div class="card" data-aos="fade-up" data-aos-delay="100">
+                    <i class="fas fa-microchip"></i>
+                    <h3>IoT Field Sensors</h3>
+                    <p>Low-cost, solar-powered sensors measuring soil moisture (0-100%), electrical conductivity (salinity), and temperature with local data buffering and GSM sync.</p>
+                </div>
+                <div class="card" data-aos="fade-up" data-aos-delay="200">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Predictive Analytics</h3>
+                    <p>Machine learning models for yield prediction, irrigation optimization, and early warning of pest/disease outbreaks based on historical and real-time data.</p>
+                </div>
+                <div class="card" data-aos="fade-up" data-aos-delay="300">
+                    <i class="fas fa-map"></i>
+                    <h3>Climate Risk Mapping</h3>
+                    <p>High-resolution maps of flood-prone areas, drought risk zones, and soil salinity hotspots updated monthly using satellite data and climate models.</p>
+                </div>
+                <div class="card" data-aos="fade-up" data-aos-delay="400">
+                    <i class="fas fa-users"></i>
+                    <h3>Cooperative Training</h3>
+                    <p>Hands-on workshops for farmers and cooperative leaders on interpreting data, using digital tools, and implementing precision agriculture techniques.</p>
+                </div>
+                <div class="card" data-aos="fade-up" data-aos-delay="500">
+                    <i class="fas fa-hand-holding-heart"></i>
+                    <h3>Agronomic Advisory</h3>
+                    <p>Personalized recommendations from our agronomist based on data analysis, including optimal planting dates, irrigation schedules, and soil amendment strategies.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SOLUTION PAGE -->
+    <div id="solution" class="page">
+        <div class="section">
+            <h2 class="section-title" data-aos="fade-up">Our <span>Solution</span></h2>
+            <p class="section-subtitle" data-aos="fade-up">A three-layer hybrid architecture designed for Africa</p>
+            <div class="grid-3">
+                <div class="card" data-aos="fade-right">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">🛰️</div>
+                    <h3>Layer 1 – Geospatial Analytics</h3>
+                    <p><strong>Status:</strong> <span style="color: var(--primary);">OPERATIONAL</span></p>
+                    <ul style="list-style: none; margin-top: 1rem;">
+                        <li>✓ Sentinel-2 & Landsat-9 processing</li>
+                        <li>✓ NDVI, SAVI, soil moisture indices</li>
+                        <li>✓ Climate-adaptive mapping</li>
+                        <li>✓ 10m resolution</li>
+                    </ul>
+                </div>
+                <div class="card" data-aos="fade-up">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">📟</div>
+                    <h3>Layer 2 – Field Sensors</h3>
+                    <p><strong>Status:</strong> <span style="color: var(--accent);">IN DEVELOPMENT</span></p>
+                    <ul style="list-style: none; margin-top: 1rem;">
+                        <li>✓ Low-cost sensor nodes</li>
+                        <li>✓ Real-time moisture, salinity, temp</li>
+                        <li>✓ Edge preprocessing</li>
+                        <li>✓ GSM sync (periodic)</li>
+                    </ul>
+                </div>
+                <div class="card" data-aos="fade-left">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+                    <h3>Layer 3 – Dashboard</h3>
+                    <p><strong>Status:</strong> <span style="color: var(--accent);">IN PROGRESS</span></p>
+                    <ul style="list-style: none; margin-top: 1rem;">
+                        <li>✓ Satellite + field data fusion</li>
+                        <li>✓ AI-powered recommendations</li>
+                        <li>✓ SMS alerts (offline mode)</li>
+                        <li>✓ Cooperative-level dashboards</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATA & IMPACT PAGE (NOUVELLE PAGE) -->
+    <div id="data" class="page">
+        <div class="section">
+            <h2 class="section-title" data-aos="fade-up">Data & <span>Impact</span></h2>
+            <p class="section-subtitle" data-aos="fade-up">Real numbers, real results for West African agriculture</p>
+            
+            <!-- Key Statistics -->
+            <div class="data-grid" data-aos="fade-up">
+                <div class="data-card">
+                    <div class="data-number">5,000+</div>
+                    <div class="data-label">Cooperatives in Senegal</div>
+                    <div class="data-source">Source: ANSD 2024</div>
+                </div>
+                <div class="data-card">
+                    <div class="data-number">60%</div>
+                    <div class="data-label">Soils degraded</div>
+                    <div class="data-source">Source: FAO 2023</div>
+                </div>
+                <div class="data-card">
+                    <div class="data-number">282M</div>
+                    <div class="data-label">Food insecure in Africa</div>
+                    <div class="data-source">Source: WFP 2024</div>
+                </div>
+                <div class="data-card">
+                    <div class="data-number">-30%</div>
+                    <div class="data-label">Yields by 2050 (projected)</div>
+                    <div class="data-source">Source: World Bank</div>
+                </div>
+            </div>
+
+            <!-- Chart Container -->
+            <div class="chart-container" data-aos="zoom-in">
+                <canvas id="yieldChart" style="width:100%; height:300px;"></canvas>
+                <p style="text-align: center; margin-top: 1rem; color: var(--gray);">Projected yield losses due to climate change (Senegal)</p>
+            </div>
+
+            <!-- Impact Timeline -->
+            <h3 style="text-align: center; margin: 3rem 0 2rem;" data-aos="fade-up">Our Impact Goals</h3>
+            <div class="timeline" data-aos="fade-up">
+                <div class="timeline-item">
+                    <div class="timeline-date">2024-2025</div>
+                    <div class="timeline-content">
+                        <h4>Pilot Phase</h4>
+                        <p>10 cooperatives equipped with sensors and dashboard. 30% average increase in water use efficiency.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2026-2027</div>
+                    <div class="timeline-content">
+                        <h4>Scaling Senegal</h4>
+                        <p>100+ cooperatives. 50,000+ farmers reached. 25% reduction in post-harvest losses.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2028+</div>
+                    <div class="timeline-content">
+                        <h4>Regional Expansion</h4>
+                        <p>West Africa (OAPI countries). 1M+ farmers. Carbon credit integration.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Impact Cards -->
+            <div class="impact-section" style="border-radius: 20px; margin-top: 3rem; padding: 3rem;">
+                <div class="impact-grid">
+                    <div class="impact-card" data-aos="flip-left">
+                        <div class="impact-number">+30%</div>
+                        <p>Average water efficiency gain</p>
+                    </div>
+                    <div class="impact-card" data-aos="flip-left" data-aos-delay="100">
+                        <div class="impact-number">-25%</div>
+                        <p>Post-harvest losses reduction</p>
+                    </div>
+                    <div class="impact-card" data-aos="flip-left" data-aos-delay="200">
+                        <div class="impact-number">15k</div>
+                        <p>tCO₂e sequestered (2030 target)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEAM PAGE (AVEC TES PHOTOS) -->
+    <div id="team" class="page">
+        <div class="section">
+            <h2 class="section-title" data-aos="fade-up">Our <span>Team</span></h2>
+            <p class="section-subtitle" data-aos="fade-up">100% Senegalese, locally embedded experts</p>
+            <div class="team-grid">
+                <!-- Marieme Lissa -->
+                <div class="team-card" data-aos="fade-up">
+                    <div class="team-image"><img src="https://i.postimg.cc/FzmF9fsh/Marieme-Lissa-Djabel-KEITA.jpg" alt="Marieme"></div>
+                    <div class="team-info">
+                        <h4>Marieme Lissa Djabel Keita</h4>
+                        <div class="role">Founder & CEO</div>
+                        <p>Geospatial intelligence, climate policy, institutional partnerships. Ex-Ministry of Agriculture advisor.</p>
+                    </div>
+                </div>
+                <!-- Elhadj Malick -->
+                <div class="team-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="team-image"><img src="https://i.postimg.cc/MT0xrW0B/Hadj-Malick.jpg" alt="Elhadj"></div>
+                    <div class="team-info">
+                        <h4>Elhadj Malick Dieye</h4>
+                        <div class="role">Co-Founder & CTO</div>
+                        <p>Embedded systems, IoT, platform integration. 5+ years at Orange Digital Center.</p>
+                    </div>
+                </div>
+                <!-- Mouhamed Rassoul -->
+                <div class="team-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="team-image"><img src="https://i.postimg.cc/XNQ6Z1sf/Mouhamed-Rassoul-Diouf.jpg" alt="Mouhamed"></div>
+                    <div class="team-info">
+                        <h4>Mouhamed Rassoul Diouf</h4>
+                        <div class="role">Geospatial Engineer</div>
+                        <p>Satellite data processing, spatial databases, API development. Expert in Sentinel/Landsat.</p>
+                    </div>
+                </div>
+                <!-- Astou Ndiaye -->
+                <div class="team-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="team-image"><img src="https://i.postimg.cc/9MP2rxs9/Whats-App-Image-2026-02-16-at-11-36-07-1.jpg" alt="Astou"></div>
+                    <div class="team-info">
+                        <h4>Astou Ndiaye</h4>
+                        <div class="role">Agricultural Advisor</div>
+                        <p>Soil science, cooperative engagement, agronomic calibration. 7+ years field experience.</p>
+                    </div>
+                </div>
+                <!-- Sidy Mbengue (icon) -->
+                <div class="team-card" data-aos="fade-up" data-aos-delay="400">
+                    <div class="team-image" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-user-circle" style="font-size: 8rem; color: rgba(255,255,255,0.8);"></i>
+                    </div>
+                    <div class="team-info">
+                        <h4>Sidy Mbengue</h4>
+                        <div class="role">AI / Embedded Support</div>
+                        <p>Firmware development, edge preprocessing, sensor calibration. PhD candidate UCAD.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTACT PAGE -->
+    <div id="contact" class="page">
+        <div class="section">
+            <h2 class="section-title" data-aos="fade-up">Contact <span>Us</span></h2>
+            <p class="section-subtitle" data-aos="fade-up">Let's discuss how we can support your cooperative or organization</p>
+            <div class="contact-container">
+                <div class="contact-info" data-aos="fade-right">
+                    <h3>Get in touch</h3>
+                    <div class="contact-detail">
+                        <i class="fas fa-phone-alt"></i>
+                        <p><a href="tel:+221771661606">+221 77 166 16 06</a></p>
+                    </div>
+                    <div class="contact-detail">
+                        <i class="fas fa-envelope"></i>
+                        <p><a href="mailto:smartmap25@gmail.com">smartmap25@gmail.com</a></p>
+                    </div>
+                    <div class="contact-detail">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <p>Dakar, Senegal</p>
+                    </div>
+                    <div class="contact-social">
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="contact-form" data-aos="fade-left">
+                    <form onsubmit="event.preventDefault(); alert('Thank you for your message. We will get back to you soon.'); this.reset();">
+                        <div class="form-group">
+                            <input type="text" placeholder="Your name" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" placeholder="Your email" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" placeholder="Organization / Cooperative">
+                        </div>
+                        <div class="form-group">
+                            <textarea placeholder="Your message" required></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">Send message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-content">
+            <div>
+                <div class="footer-logo">SMART<span>AGRO</span>MAP</div>
+                <p>Geospatial & embedded intelligence for climate-resilient agriculture in West Africa.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a onclick="showPage('home')">Home</a></li>
+                    <li><a onclick="showPage('services')">Services</a></li>
+                    <li><a onclick="showPage('solution')">Solution</a></li>
+                    <li><a onclick="showPage('data')">Data & Impact</a></li>
+                    <li><a onclick="showPage('team')">Team</a></li>
+                    <li><a onclick="showPage('contact')">Contact</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Contact</h4>
+                <ul class="footer-links">
+                    <li><i class="fas fa-phone-alt"></i> +221 77 166 16 06</li>
+                    <li><i class="fas fa-envelope"></i> smartmap25@gmail.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Dakar, Senegal</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 SmartAgroMap. All rights reserved. Built in Senegal.
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({ duration: 800, once: true });
+
+        // Page navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            document.querySelectorAll('.nav-menu a').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.getElementById('link-' + pageId).classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Yield chart
+        window.onload = function() {
+            const ctx = document.getElementById('yieldChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2000', '2010', '2020', '2030', '2040', '2050'],
+                    datasets: [{
+                        label: 'Projected yield index (2000 = 100)',
+                        data: [100, 95, 85, 70, 55, 40],
+                        borderColor: '#2e7d32',
+                        backgroundColor: 'rgba(46,125,50,0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        };
+    </script>
+</body>
+</html>
